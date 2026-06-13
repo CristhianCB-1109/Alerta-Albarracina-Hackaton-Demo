@@ -72,7 +72,19 @@ class _OperadorHomeScreenState
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
+                if (reporte.patrulleroAsignado != null)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      top: 10,
+                    ),
+                    child: Text(
+                      "Patrullero: ${reporte.patrulleroAsignado}",
+                      style: const TextStyle(
+                        color: Colors.blue,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 20),
 
                 if (reporte.fotoBytes != null)
@@ -104,31 +116,72 @@ class _OperadorHomeScreenState
                     ),
 
                     onPressed: () {
-
-                      setState(() {
-
-                        reporte.estado =
-                            "Asignado";
-
-                      });
-
-                      Navigator.pop(context);
-
-                      ScaffoldMessenger.of(
-                              context)
-                          .showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            "Sereno asignado correctamente",
-                          ),
-                        ),
+                      mostrarPatrulleros(
+                        reporte,
                       );
-                    },
+                    }
                   ),
                 ),
 
                 const SizedBox(height: 20),
               ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+  void mostrarPatrulleros(Reporte reporte) {
+    showDialog(
+      context: context,
+      builder: (_) {
+        return AlertDialog(
+          title: const Text(
+            "Seleccionar Patrullero",
+          ),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount:
+                  MockDataService.patrulleros.length,
+              itemBuilder: (context, index) {
+                final patrullero =
+                    MockDataService.patrulleros[index];
+                return ListTile(
+                  leading: const Icon(
+                    Icons.local_police,
+                  ),
+                  title:
+                      Text(patrullero.nombre),
+                  subtitle:
+                      Text(patrullero.estado),
+                  onTap: () {
+                    setState(() {
+                      reporte.estado =
+                          "Asignado";
+                      reporte.patrulleroAsignado =
+                          patrullero.nombre;
+                      reporte.patrulleroAsignadoId =
+                          patrullero.id;
+                      patrullero.estado =
+                          "Asignado";
+                    });
+
+                    Navigator.pop(context);
+                    Navigator.pop(context);
+
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          "${patrullero.nombre} asignado",
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
           ),
         );

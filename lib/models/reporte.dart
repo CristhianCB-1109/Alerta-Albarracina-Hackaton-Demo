@@ -10,6 +10,9 @@ class Reporte {
   final double longitud;
   final String direccion;
 
+  int? patrulleroAsignadoId;
+  String? patrulleroAsignado;
+  
   Reporte({
     required this.id,
     required this.tipo,
