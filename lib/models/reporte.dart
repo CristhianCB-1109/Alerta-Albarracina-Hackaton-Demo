@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 class Reporte {
   final int id;
   final String tipo;
   final String? foto;
+  final Uint8List? fotoBytes;
   String estado;
   final double latitud;
   final double longitud;
@@ -11,6 +14,7 @@ class Reporte {
     required this.id,
     required this.tipo,
     this.foto,
+    this.fotoBytes,
     required this.estado,
     required this.latitud,
     required this.longitud,

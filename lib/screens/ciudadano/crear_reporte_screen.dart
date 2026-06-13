@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:typed_data'; 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image_picker/image_picker.dart';
 import '../../models/reporte.dart';
 import '../../services/mock_data_service.dart';
@@ -21,25 +23,26 @@ class _CrearReporteScreenState
     "Peleas por ebriedad",
   ];
 
-  File? imagenSeleccionada;
+  Uint8List? imagenBytes;
+  String? imagenRuta; 
   final ImagePicker picker = ImagePicker();
 
   Future<void> seleccionarImagen() async {
-    final XFile? imagen =
-        await picker.pickImage(
+    final XFile? imagen = await picker.pickImage(
       source: ImageSource.gallery,
       imageQuality: 80,
     );
     if (imagen != null) {
+      final bytes = await imagen.readAsBytes();
       setState(() {
-        imagenSeleccionada =
-            File(imagen.path);
+        imagenBytes = bytes;
+        imagenRuta = imagen.path;
       });
     }
   }
 
   void crearReporte() {
-    if (imagenSeleccionada == null) {
+    if (imagenBytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -54,7 +57,7 @@ class _CrearReporteScreenState
     final nuevoReporte = Reporte(
       id: MockDataService.reportes.length + 1,
       tipo: tipoSeleccionado,
-      foto: imagenSeleccionada!.path,
+      foto: kIsWeb ? "web_upload_${DateTime.now().millisecondsSinceEpoch}.jpg" : imagenRuta!,
       estado: "Reporte recibido",
       latitud: -18.014,
       longitud: -70.250,
@@ -80,7 +83,6 @@ class _CrearReporteScreenState
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-
             DropdownButtonFormField<String>(
               value: tipoSeleccionado,
               items: tipos.map((tipo) {
@@ -89,9 +91,7 @@ class _CrearReporteScreenState
                   child: Text(tipo),
                 );
               }).toList(),
-
               onChanged: (value) {
-
                 setState(() {
                   tipoSeleccionado = value!;
                 });
@@ -112,19 +112,19 @@ class _CrearReporteScreenState
             ),
 
             const SizedBox(height: 20),
-            if (imagenSeleccionada != null)
+            if (imagenBytes != null)
               ClipRRect(
                 borderRadius:
                     BorderRadius.circular(12),
-                child: Image.file(
-                  imagenSeleccionada!,
+                child: Image.memory(
+                  imagenBytes!,
                   height: 250,
+                  width: double.infinity,
                   fit: BoxFit.cover,
                 ),
               ),
 
-            if (imagenSeleccionada == null)
-
+            if (imagenBytes == null)
               Container(
                 height: 250,
                 width: double.infinity,
