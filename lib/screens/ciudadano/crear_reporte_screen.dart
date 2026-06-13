@@ -58,6 +58,7 @@ class _CrearReporteScreenState
       id: MockDataService.reportes.length + 1,
       tipo: tipoSeleccionado,
       foto: kIsWeb ? "web_upload_${DateTime.now().millisecondsSinceEpoch}.jpg" : imagenRuta!,
+      fotoBytes: imagenBytes,
       estado: "Reporte recibido",
       latitud: -18.014,
       longitud: -70.250,
@@ -98,8 +99,22 @@ class _CrearReporteScreenState
 
               },
             ),
+            const SizedBox(height: 20),
+            Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.location_on,
+                  color: Colors.red,
+                ),
+                title: const Text(
+                  "Ubicación del reporte",
+                ),
+                subtitle: const Text(
+                  "Mercado Santa Rosa",
+                ),
+              ),
+            ),
             const SizedBox(height: 25),
-
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -112,38 +127,38 @@ class _CrearReporteScreenState
             ),
 
             const SizedBox(height: 20),
-            if (imagenBytes != null)
-              ClipRRect(
-                borderRadius:
-                    BorderRadius.circular(12),
-                child: Image.memory(
-                  imagenBytes!,
-                  height: 250,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
+             Container(
+              height: 250,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: imagenBytes != null ? Colors.black87 : Colors.grey[100], 
+                border: Border.all(color: Colors.grey.shade400, width: 1.5),
+                borderRadius: BorderRadius.circular(12),
               ),
-
-            if (imagenBytes == null)
-              Container(
-                height: 250,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.grey,
-                  ),
-                  borderRadius:
-                      BorderRadius.circular(12),
-                ),
-                child: const Center(
-                  child: Text(
-                    "Sin evidencia seleccionada",
-                  ),
-                ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10), 
+                child: imagenBytes != null
+                    ? Image.memory(
+                        imagenBytes!,
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.contain, 
+                      )
+                    : const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.image_not_supported_outlined, size: 40, color: Colors.grey),
+                          SizedBox(height: 8),
+                          Text(
+                            "Sin evidencia seleccionada",
+                            style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
               ),
+            ),
 
             const SizedBox(height: 30),
-
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(

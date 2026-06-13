@@ -1,49 +1,249 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
+import '../../models/reporte.dart';
 import '../../services/mock_data_service.dart';
 
 class OperadorHomeScreen extends StatefulWidget {
   const OperadorHomeScreen({super.key});
+
   @override
   State<OperadorHomeScreen> createState() =>
       _OperadorHomeScreenState();
 }
+
 class _OperadorHomeScreenState
     extends State<OperadorHomeScreen> {
 
+  void mostrarDetalle(Reporte reporte) {
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+
+      builder: (_) {
+
+        return Padding(
+          padding: const EdgeInsets.all(16),
+
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
+              children: [
+
+                Text(
+                  reporte.tipo,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                Row(
+                  children: [
+
+                    const Icon(
+                      Icons.location_on,
+                      color: Colors.red,
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    Expanded(
+                      child: Text(
+                        reporte.direccion,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 15),
+
+                Text(
+                  "Estado: ${reporte.estado}",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                if (reporte.fotoBytes != null)
+
+                  ClipRRect(
+                    borderRadius:
+                        BorderRadius.circular(12),
+
+                    child: Image.memory(
+                      reporte.fotoBytes!,
+                      height: 250,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+
+                const SizedBox(height: 20),
+
+                SizedBox(
+                  width: double.infinity,
+
+                  child: ElevatedButton.icon(
+                    icon: const Icon(
+                      Icons.local_police,
+                    ),
+
+                    label: const Text(
+                      "Asignar Sereno",
+                    ),
+
+                    onPressed: () {
+
+                      setState(() {
+
+                        reporte.estado =
+                            "Asignado";
+
+                      });
+
+                      Navigator.pop(context);
+
+                      ScaffoldMessenger.of(
+                              context)
+                          .showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            "Sereno asignado correctamente",
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
+
       appBar: AppBar(
-        title: const Text("Central de Operaciones"),
+        title: const Text(
+          "Central de Operaciones",
+        ),
       ),
-      body: ListView.builder(
-        itemCount:
-            MockDataService.reportes.length,
-        itemBuilder: (context, index) {
-          final reporte =
-              MockDataService.reportes[index];
-          return Card(
-            margin: const EdgeInsets.all(10),
-            child: ListTile(
-              title: Text(reporte.tipo),
-              subtitle: Text(
-                reporte.estado,
+
+      body: Stack(
+        children: [
+
+          FlutterMap(
+
+            options: MapOptions(
+
+              initialCenter: LatLng(
+                -18.014,
+                -70.250,
               ),
-              trailing: ElevatedButton(
-                onPressed: () {
-                  setState(() {
-                    reporte.estado =
-                        "En atención";
-                  });
-                },
-                child: const Text(
-                  "Asignar",
+
+              initialZoom: 14,
+            ),
+
+            children: [
+
+              TileLayer(
+                urlTemplate:
+                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              ),
+
+              MarkerLayer(
+
+                markers:
+                    MockDataService.reportes.map(
+                  (reporte) {
+
+                    return Marker(
+
+                      point: LatLng(
+                        reporte.latitud,
+                        reporte.longitud,
+                      ),
+
+                      width: 60,
+                      height: 60,
+
+                      child: GestureDetector(
+
+                        onTap: () {
+
+                          mostrarDetalle(
+                            reporte,
+                          );
+
+                        },
+
+                        child: const Icon(
+                          Icons.location_on,
+                          color: Colors.red,
+                          size: 45,
+                        ),
+                      ),
+                    );
+                  },
+                ).toList(),
+              ),
+            ],
+          ),
+
+          Positioned(
+            top: 15,
+            left: 15,
+            right: 15,
+
+            child: Card(
+              elevation: 5,
+
+              child: Padding(
+                padding:
+                    const EdgeInsets.all(12),
+
+                child: Row(
+                  children: [
+
+                    const Icon(
+                      Icons.warning,
+                      color: Colors.orange,
+                    ),
+
+                    const SizedBox(width: 10),
+
+                    Text(
+                      "Incidencias activas: ${MockDataService.reportes.length}",
+                      style:
+                          const TextStyle(
+                        fontWeight:
+                            FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
