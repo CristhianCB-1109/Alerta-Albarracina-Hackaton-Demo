@@ -12,7 +12,7 @@ class Reporte {
 
   int? patrulleroAsignadoId;
   String? patrulleroAsignado;
-  
+  bool solicitaRefuerzo;
   Reporte({
     required this.id,
     required this.tipo,
@@ -22,5 +22,6 @@ class Reporte {
     required this.latitud,
     required this.longitud,
     required this.direccion,
+    this.solicitaRefuerzo = false,
   });
 }

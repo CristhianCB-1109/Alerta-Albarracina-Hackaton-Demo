@@ -72,6 +72,38 @@ class _OperadorHomeScreenState
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                if (reporte.solicitaRefuerzo)
+                  Container(
+                    margin: const EdgeInsets.only(
+                      top: 10,
+                    ),
+
+                    padding: const EdgeInsets.all(10),
+
+                    decoration: BoxDecoration(
+                      color: Colors.orange.shade100,
+                      borderRadius:
+                          BorderRadius.circular(10),
+                    ),
+
+                    child: const Row(
+                      children: [
+
+                        Icon(
+                          Icons.warning,
+                          color: Colors.orange,
+                        ),
+
+                        SizedBox(width: 8),
+
+                        Expanded(
+                          child: Text(
+                            "Patrullero solicita refuerzo",
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (reporte.patrulleroAsignado != null)
                   Padding(
                     padding: const EdgeInsets.only(
@@ -248,9 +280,11 @@ class _OperadorHomeScreenState
 
                         },
 
-                        child: const Icon(
+                        child: Icon(
                           Icons.location_on,
-                          color: Colors.red,
+                          color: reporte.solicitaRefuerzo
+                              ? Colors.orange
+                              : Colors.red,
                           size: 45,
                         ),
                       ),
@@ -291,6 +325,7 @@ class _OperadorHomeScreenState
                             FontWeight.bold,
                       ),
                     ),
+                    
                   ],
                 ),
               ),

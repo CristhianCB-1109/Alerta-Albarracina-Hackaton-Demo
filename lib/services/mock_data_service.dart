@@ -10,18 +10,24 @@ class MockDataService {
     id: 1,
     nombre: "Patrullero Norte",
     estado: "Disponible",
+    latitud: -18.010,
+    longitud: -70.255,
   ),
 
   Patrullero(
     id: 2,
     nombre: "Patrullero Centro",
     estado: "Disponible",
+    latitud: -18.017,
+    longitud: -70.248,
   ),
 
   Patrullero(
     id: 3,
     nombre: "Patrullero Sur",
     estado: "Disponible",
+    latitud: -18.021,
+    longitud: -70.245,
   ),
 ];
 }
