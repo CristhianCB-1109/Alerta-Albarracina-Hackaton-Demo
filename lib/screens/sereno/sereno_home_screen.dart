@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:latlong2/latlong.dart';
 import '../../services/mock_data_service.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'cierre_reporte_screen.dart';
 
 class SerenoHomeScreen extends StatefulWidget {
   const SerenoHomeScreen({super.key});
@@ -47,6 +49,7 @@ class _SerenoHomeScreenState
       }
 
   final int patrulleroActual = 1;
+  List<LatLng> rutaRecorrida = [];
   void iniciarDespliegue(reporte) {
     final patrullero =
         MockDataService.patrulleros.firstWhere(
@@ -54,25 +57,25 @@ class _SerenoHomeScreenState
     );
 
     final ruta = [
-      LatLng(
-        patrullero.latitud,
-        patrullero.longitud,
-      ),
-
-      const LatLng(
-        -18.012,
-        -70.253,
-      ),
-
-      const LatLng(
-        -18.013,
-        -70.251,
-      ),
-
-      LatLng(
-        reporte.latitud,
-        reporte.longitud,
-      ),
+      // Posición inicial patrullero
+      const LatLng(-18.015904, -70.253302),
+      const LatLng(-18.015658, -70.252972),
+      const LatLng(-18.015524, -70.252815),
+      const LatLng(-18.015282, -70.252523),
+      const LatLng(-18.015385, -70.252333),
+      const LatLng(-18.015493, -70.252123),
+      const LatLng(-18.015549, -70.252002),
+      const LatLng(-18.015570, -70.251954),
+      const LatLng(-18.015452, -70.251835),
+      const LatLng(-18.015365, -70.251746),
+      const LatLng(-18.015230, -70.251604),
+      const LatLng(-18.015072, -70.251384),
+      const LatLng(-18.014932, -70.251191),
+      const LatLng(-18.014842, -70.251078),
+      const LatLng(-18.014553, -70.250650),
+      const LatLng(-18.014332, -70.250342),
+      const LatLng(-18.014103, -70.250036),
+      const LatLng(-18.014,-70.250,),
     ];
 
     int paso = 0;
@@ -104,6 +107,9 @@ class _SerenoHomeScreenState
               ruta[paso].latitude;
           patrullero.longitud =
               ruta[paso].longitude;
+          rutaRecorrida.add(
+            ruta[paso],
+          );
         });
         paso++;
       },
@@ -172,6 +178,84 @@ class _SerenoHomeScreenState
                         Text(
                           reporte.direccion,
                         ),
+                        const SizedBox(height: 15),
+                        SizedBox(
+                          height: 250,
+
+                          child: FlutterMap(
+                            options: MapOptions(
+                              initialCenter: LatLng(
+                                reporte.latitud,
+                                reporte.longitud,
+                              ),
+                              initialZoom: 15,
+                            ),
+
+                            children: [
+                              TileLayer(
+                                urlTemplate:
+                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              ),
+
+                              MarkerLayer(
+                                markers: [
+
+                                  Marker(
+                                    point: LatLng(
+                                      reporte.latitud,
+                                      reporte.longitud,
+                                    ),
+                                    width: 50,
+                                    height: 50,
+                                    child: const Icon(
+                                      Icons.location_on,
+                                      color: Colors.red,
+                                      size: 40,
+                                    ),
+                                  ),
+                                  Marker(
+                                    point: LatLng(
+                                      MockDataService
+                                          .patrulleros
+                                          .firstWhere(
+                                            (p) =>
+                                                p.id ==
+                                                patrulleroActual,
+                                          )
+                                          .latitud,
+                                      MockDataService
+                                          .patrulleros
+                                          .firstWhere(
+                                            (p) =>
+                                                p.id ==
+                                                patrulleroActual,
+                                          )
+                                          .longitud,
+                                    ),
+                                    width: 50,
+                                    height: 50,
+                                    child: const Icon(
+                                      Icons.local_police,
+                                      color: Colors.blue,
+                                      size: 40,
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              if (rutaRecorrida.length >= 2)
+                                PolylineLayer(
+                                  polylines: [
+                                    Polyline(
+                                      points: rutaRecorrida,
+                                      strokeWidth: 5,
+                                      color: Colors.black,
+                                    ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
                         const SizedBox(
                           height: 10,
                         ),
@@ -200,12 +284,10 @@ class _SerenoHomeScreenState
                             onPressed: () {
 
                               setState(() {
-
                                 reporte.estado =
                                     "Despliegue";
 
                               });
-
                               ScaffoldMessenger.of(context)
                                   .showSnackBar(
                                 const SnackBar(
@@ -228,26 +310,6 @@ class _SerenoHomeScreenState
                               "Simular Avance",
                             ),
                             onPressed: () {
-
-                              iniciarDespliegue(
-                                reporte,
-                              );
-
-                            },
-                          ),
-                        ),
-                        if (reporte.estado == "Despliegue")
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            icon: const Icon(
-                              Icons.directions_car,
-                            ),
-                            label: const Text(
-                              "Simular Avance",
-                            ),
-                            onPressed: () {
-
                               iniciarDespliegue(
                                 reporte,
                               );
@@ -258,7 +320,6 @@ class _SerenoHomeScreenState
                         if (reporte.estado == "En atencion")
                         Column(
                           children: [
-
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton.icon(
@@ -269,7 +330,6 @@ class _SerenoHomeScreenState
                                   "Consultar Protocolo",
                                 ),
                                 onPressed: () {
-
                                   showDialog(
                                     context: context,
                                     builder: (_) => AlertDialog(
@@ -283,13 +343,11 @@ class _SerenoHomeScreenState
                                       ),
                                     ),
                                   );
-
                                 },
                               ),
                             ),
 
                             const SizedBox(height: 10),
-
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton.icon(
@@ -300,14 +358,10 @@ class _SerenoHomeScreenState
                                   "Solicitar Refuerzo",
                                 ),
                                 onPressed: () {
-
                                   setState(() {
-
                                     reporte.solicitaRefuerzo =
                                         true;
-
                                   });
-
                                   ScaffoldMessenger.of(context)
                                       .showSnackBar(
                                     const SnackBar(
@@ -331,18 +385,22 @@ class _SerenoHomeScreenState
                                 label: const Text(
                                   "Situación Controlada",
                                 ),
-                                onPressed: () {
+                                onPressed: () async {
 
-                                  setState(() {
+                                  final resultado =
+                                      await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          CierreReporteScreen(
+                                        reporte: reporte,
+                                      ),
+                                    ),
+                                  );
 
-                                    reporte.estado =
-                                        "Resuelto";
-
-                                    reporte.solicitaRefuerzo =
-                                        false;
-
-                                  });
-
+                                  if (resultado == true) {
+                                    setState(() {});
+                                  }
                                 },
                               ),
                             ),

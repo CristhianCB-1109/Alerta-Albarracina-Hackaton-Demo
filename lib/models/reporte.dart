@@ -13,6 +13,12 @@ class Reporte {
   int? patrulleroAsignadoId;
   String? patrulleroAsignado;
   bool solicitaRefuerzo;
+
+  String? resultadoFinal;
+  String? observacionFinal;
+  String? fotoCierre;
+  String? fechaCierre;
+
   Reporte({
     required this.id,
     required this.tipo,
@@ -23,5 +29,9 @@ class Reporte {
     required this.longitud,
     required this.direccion,
     this.solicitaRefuerzo = false,
+    this.resultadoFinal,
+    this.observacionFinal,
+    this.fotoCierre,
+    this.fechaCierre,
   });
 }
