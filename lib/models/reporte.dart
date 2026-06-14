@@ -9,6 +9,8 @@ class Reporte {
   final double latitud;
   final double longitud;
   final String direccion;
+  String? motivoDescarte;
+  String? fechaDescarte;
 
   int? patrulleroAsignadoId;
   String? patrulleroAsignado;
@@ -29,6 +31,8 @@ class Reporte {
     required this.latitud,
     required this.longitud,
     required this.direccion,
+    this.motivoDescarte,
+    this.fechaDescarte,
     this.solicitaRefuerzo = false,
     this.resultadoFinal,
     this.observacionFinal,

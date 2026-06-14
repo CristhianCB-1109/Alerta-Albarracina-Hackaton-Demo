@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'descartar_reporte_screen.dart';
 
 import '../../models/reporte.dart';
 import '../../services/mock_data_service.dart';
@@ -72,6 +73,39 @@ class _OperadorHomeScreenState
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
+                if (reporte.estado == "Descartado")
+                  Container(
+                    margin: const EdgeInsets.only(
+                      top: 10,
+                    ),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade100,
+                      borderRadius:
+                          BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+
+                        const Text(
+                          "Motivo del descarte",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 5),
+
+                        Text(
+                          reporte.motivoDescarte ??
+                              "No especificado",
+                        ),
+                      ],
+                    ),
+                  ),
                 if (reporte.solicitaRefuerzo)
                   Container(
                     margin: const EdgeInsets.only(
@@ -135,6 +169,7 @@ class _OperadorHomeScreenState
 
                 const SizedBox(height: 20),
 
+                if (reporte.estado != "Descartado")
                 SizedBox(
                   width: double.infinity,
 
@@ -154,7 +189,60 @@ class _OperadorHomeScreenState
                     }
                   ),
                 ),
+                const SizedBox(height: 10),
+                if (reporte.estado != "Descartado")
+                  SizedBox(
+                    width: double.infinity,
 
+                    child: ElevatedButton.icon(
+                      icon: const Icon(
+                        Icons.cancel,
+                      ),
+
+                      label: const Text(
+                        "Descartar Reporte",
+                      ),
+
+                      style:
+                          ElevatedButton.styleFrom(
+                        backgroundColor:
+                            Colors.red,
+                        foregroundColor:
+                            Colors.white,
+                      ),
+
+                      onPressed: () async {
+
+                        final resultado =
+                            await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                DescartarReporteScreen(
+                              reporte: reporte,
+                            ),
+                          ),
+                        );
+
+                        if (resultado == true) {
+
+                          setState(() {});
+
+                          Navigator.pop(context);
+
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                "Reporte descartado",
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ),
                 const SizedBox(height: 20),
               ],
             ),
@@ -281,12 +369,15 @@ class _OperadorHomeScreenState
                         },
 
                         child: Icon(
-                          Icons.location_on,
-                          color: reporte.solicitaRefuerzo
-                              ? Colors.orange
-                              : Colors.red,
-                          size: 45,
-                        ),
+                        Icons.location_on,
+                        color: reporte.estado ==
+                                "Descartado"
+                            ? Colors.grey
+                            : reporte.solicitaRefuerzo
+                                ? Colors.orange
+                                : Colors.red,
+                        size: 45,
+                      ),
                       ),
                     );
                   },
@@ -318,14 +409,13 @@ class _OperadorHomeScreenState
                     const SizedBox(width: 10),
 
                     Text(
-                      "Incidencias activas: ${MockDataService.reportes.length}",
+                      "Incidencias activas: ${MockDataService.reportes.where((r) => r.estado != "Descartado").length}",
                       style:
                           const TextStyle(
                         fontWeight:
                             FontWeight.bold,
                       ),
-                    ),
-                    
+                    ),                  
                   ],
                 ),
               ),
