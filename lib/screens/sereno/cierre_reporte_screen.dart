@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-
+import '../../services/mock_data_service.dart';
 import '../../models/reporte.dart';
 
 class CierreReporteScreen extends StatefulWidget {
@@ -96,7 +96,17 @@ class _CierreReporteScreenState
 
     widget.reporte.resultadoFinal =
         resultadoSeleccionado;
+    if (resultadoSeleccionado ==
+    "Falsa alarma") {
 
+      MockDataService.usuarioActual
+          .reportesFalsos++;
+
+    } else {
+
+      MockDataService.usuarioActual
+          .reportesValidos++;
+    }
     widget.reporte.observacionFinal =
         observacionController.text;
 

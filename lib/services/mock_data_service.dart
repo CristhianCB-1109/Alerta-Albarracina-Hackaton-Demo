@@ -1,9 +1,19 @@
 import '../models/reporte.dart';
 import '../models/patrullero.dart';
+import '../models/usuario.dart';
 
 class MockDataService {
-  static final List<Reporte> reportes = [];
+  static bool modoSinConexion = false;
+  static Usuario usuarioActual =
+    Usuario(
+      id: 1,
+      nombre: "Ciudadano Demo",
 
+      reportesValidos: 8,
+      reportesFalsos: 1,
+    );
+  static final List<Reporte> reportes = [];
+  
   static final List<Patrullero> patrulleros = [
 
   Patrullero(

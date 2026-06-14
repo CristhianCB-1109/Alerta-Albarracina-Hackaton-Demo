@@ -18,6 +18,7 @@ class Reporte {
   String? observacionFinal;
   String? fotoCierre;
   String? fechaCierre;
+  bool enviadoPorSms;
 
   Reporte({
     required this.id,
@@ -33,5 +34,6 @@ class Reporte {
     this.observacionFinal,
     this.fotoCierre,
     this.fechaCierre,
+    this.enviadoPorSms = false,
   });
 }
